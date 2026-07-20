@@ -1,0 +1,1528 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fitness Matrix | แพลตฟอร์มวิเคราะห์และออกแบบร่างกาย</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Base Typography - Elegant & Clean */
+        body { 
+            font-family: 'Prompt', 'Inter', sans-serif; 
+            overflow-x: hidden;
+            transition: background-color 0.4s ease, color 0.4s ease;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ================= LIGHT MODE (MODERN MINIMAL) ================= */
+        body.light-mode { background-color: #f8fafc; color: #1e293b; }
+        body.light-mode .surface-card {
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 1.25rem;
+            box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.03);
+        }
+        body.light-mode .surface-inner { background-color: #f1f5f9; border: 1px solid #e2e8f0; }
+        body.light-mode .input-elegant { 
+            background-color: #f8fafc; border: 1.5px solid #cbd5e1; color: #0f172a; transition: all 0.2s ease;
+        }
+        body.light-mode .input-elegant:focus { 
+            background-color: #ffffff; border-color: #3b82f6; box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1); outline: none;
+        }
+        body.light-mode .text-primary { color: #0f172a; }
+
+        /* ================= DARK MODE (SLEEK PRO) ================= */
+        body.dark-mode { background-color: #0f172a; color: #f8fafc; }
+        body.dark-mode .surface-card {
+            background-color: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 1.25rem;
+            box-shadow: 0 10px 30px -5px rgba(0,0,0,0.3);
+        }
+        body.dark-mode .surface-inner { background-color: #0f172a; border: 1px solid #334155; }
+        body.dark-mode .input-elegant { 
+            background-color: #0f172a; border: 1.5px solid #334155; color: #f8fafc; transition: all 0.2s ease;
+        }
+        body.dark-mode .input-elegant:focus { 
+            background-color: #1e293b; border-color: #3b82f6; box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.2); outline: none;
+        }
+        body.dark-mode .text-primary { color: #ffffff; }
+
+        /* ================= MODERN BUTTONS ================= */
+        .btn-elegant { transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); }
+        .btn-elegant:hover { transform: translateY(-2px); box-shadow: 0 8px 15px -3px rgba(0,0,0,0.08); }
+        .btn-elegant:active { transform: translateY(1px); box-shadow: 0 2px 5px -2px rgba(0,0,0,0.05); }
+
+        .btn-primary-solid { background-color: #2563eb; color: #ffffff; font-weight: 600; }
+        .btn-primary-solid:hover { background-color: #1d4ed8; box-shadow: 0 10px 25px -5px rgba(37, 99, 235, 0.3); }
+
+        /* Custom Radio Selection */
+        .radio-selection:checked + .radio-content {
+            border-color: #3b82f6 !important;
+            background-color: rgba(59, 130, 246, 0.05) !important;
+            box-shadow: 0 4px 15px -3px rgba(59, 130, 246, 0.1);
+        }
+        body.dark-mode .radio-selection:checked + .radio-content { background-color: rgba(59, 130, 246, 0.15) !important; }
+
+        /* ================= CRYSTAL CLEAR GOAL CARDS ================= */
+        .goal-card { 
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); 
+            cursor: pointer; 
+            border: 2px solid transparent;
+        }
+        .goal-card.inactive { opacity: 0.6; filter: grayscale(80%); }
+        .goal-card.inactive:hover { opacity: 0.9; transform: translateY(-2px); filter: grayscale(30%); }
+
+        /* 📉 Lose Focus (Rose) */
+        .goal-card-lose.active { 
+            opacity: 1; filter: grayscale(0%); transform: scale(1.02);
+            background-color: #fff1f2; border-color: #f43f5e; box-shadow: 0 10px 25px -5px rgba(244, 63, 94, 0.2); 
+        }
+        .goal-card-lose.active h5, .goal-card-lose.active p { color: #e11d48 !important; }
+        body.dark-mode .goal-card-lose.active { background-color: rgba(225, 29, 72, 0.1); border-color: #f43f5e; }
+        body.dark-mode .goal-card-lose.active h5, body.dark-mode .goal-card-lose.active p { color: #fb7185 !important; }
+
+        /* ⚖️ Maintain Focus (Emerald) */
+        .goal-card-maintain.active { 
+            opacity: 1; filter: grayscale(0%); transform: scale(1.02);
+            background-color: #ecfdf5; border-color: #10b981; box-shadow: 0 10px 25px -5px rgba(16, 185, 129, 0.2); 
+        }
+        .goal-card-maintain.active h5, .goal-card-maintain.active p { color: #059669 !important; }
+        body.dark-mode .goal-card-maintain.active { background-color: rgba(5, 150, 105, 0.1); border-color: #10b981; }
+        body.dark-mode .goal-card-maintain.active h5, body.dark-mode .goal-card-maintain.active p { color: #34d399 !important; }
+
+        /* 💪 Gain Focus (Blue) */
+        .goal-card-gain.active { 
+            opacity: 1; filter: grayscale(0%); transform: scale(1.02);
+            background-color: #eff6ff; border-color: #3b82f6; box-shadow: 0 10px 25px -5px rgba(59, 130, 246, 0.2); 
+        }
+        .goal-card-gain.active h5, .goal-card-gain.active p { color: #2563eb !important; }
+        body.dark-mode .goal-card-gain.active { background-color: rgba(37, 99, 235, 0.1); border-color: #3b82f6; }
+        body.dark-mode .goal-card-gain.active h5, body.dark-mode .goal-card-gain.active p { color: #60a5fa !important; }
+
+        /* Progress Bar - Sleek */
+        .progress-bar-elegant { transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1); }
+
+        /* Loading Spinner */
+        .loader-ring {
+            width: 48px; height: 48px;
+            border: 4px solid rgba(59, 130, 246, 0.1);
+            border-top-color: #3b82f6;
+            border-radius: 50%;
+            animation: spin 1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        /* Smooth Transitions */
+        .fade-in-up { animation: fadeInUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .fade-out { animation: fadeOut 0.3s ease forwards; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeOut { from { opacity: 1; } to { opacity: 0; visibility: hidden; } }
+
+        /* Tooltip */
+        .tooltip-clean { opacity: 0; visibility: hidden; transition: all 0.3s ease; backdrop-filter: blur(8px); }
+        .group:hover .tooltip-clean { opacity: 1; visibility: visible; transform: translateY(0); }
+
+        /* Cart Add Animation */
+        @keyframes addedFlash { 0% { transform: scale(1); } 50% { transform: scale(1.02); border-color: #10b981; background-color: rgba(16,185,129,0.05); } 100% { transform: scale(1); } }
+        .added-anim { animation: addedFlash 0.4s ease; }
+
+        /* ================= FLYING PARTICLE ANIMATION (THE MAGIC) ================= */
+        .flying-sparkle {
+            position: fixed; pointer-events: none; z-index: 9999;
+            transition: top 0.6s cubic-bezier(0.5, 0, 0.2, 1), left 0.6s cubic-bezier(0.5, 0, 0.2, 1);
+        }
+        .flying-dot {
+            width: 16px; height: 16px; background-color: #3b82f6; border-radius: 50%;
+            box-shadow: 0 0 10px #3b82f6, 0 0 20px #3b82f6;
+        }
+
+        /* Cart Pulse Bounce */
+        @keyframes bouncePulse { 0% { transform: scale(1); } 50% { transform: scale(1.15); color: #10b981; text-shadow: 0 0 10px rgba(16,185,129,0.5); } 100% { transform: scale(1); } }
+        .cart-bounce { animation: bouncePulse 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        body.dark-mode ::-webkit-scrollbar-thumb { background: #475569; }
+    </style>
+</head>
+<body class="light-mode antialiased pb-24">
+
+    <!-- ================= LOADING SCREEN ================= -->
+    <div id="loadingScreen" class="fixed inset-0 z-[100] bg-slate-900/40 backdrop-blur-md hidden flex-col items-center justify-center opacity-0 transition-opacity duration-300">
+        <div class="bg-white/95 dark:bg-slate-800/95 p-10 rounded-3xl shadow-2xl flex flex-col items-center border border-slate-200 dark:border-slate-700 transform scale-95 transition-transform duration-300 backdrop-blur-lg" id="loadingBox">
+            <div class="loader-ring mb-6"></div>
+            <h3 class="text-xl font-bold text-slate-800 dark:text-white tracking-tight">กำลังวิเคราะห์ข้อมูล...</h3>
+            <p class="text-sm font-medium text-slate-500 mt-2">โปรดรอสักครู่</p>
+        </div>
+    </div>
+
+    <!-- ================= TOP NAVIGATION ================= -->
+    <nav class="fixed top-0 left-0 right-0 z-50 px-4 sm:px-8 py-4 flex justify-between items-center bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+        <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center text-white font-bold shadow-md">FM</div>
+            <span class="font-bold text-primary tracking-tight hidden sm:block">Fitness Matrix</span>
+        </div>
+        <div class="flex items-center gap-3">
+            <button onclick="toggleGlobalMatrixTheme()" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors text-slate-600 dark:text-slate-300 shadow-sm">
+                <span id="themeToggleIcon">🌙</span>
+            </button>
+            <div id="navActions" class="hidden flex gap-3">
+                <button onclick="openHistoryModal()" class="px-4 py-2 rounded-xl bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-400 text-sm font-semibold hover:bg-amber-100 transition-colors flex items-center gap-2">
+                    🏆 ประวัติ
+                </button>
+                <button onclick="exitToHub()" class="px-4 py-2 rounded-xl bg-slate-800 dark:bg-slate-100 text-white dark:text-slate-800 text-sm font-semibold transition-colors btn-elegant hover:bg-slate-700 dark:hover:bg-white shadow-sm">
+                    เริ่มใหม่
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ================= PAGE 0: HERO INTRO ================= -->
+    <div id="introPage" class="flex flex-col items-center justify-center min-h-screen z-40 relative px-4 fade-in-up pt-16">
+        <div class="text-center space-y-6 w-full max-w-3xl mx-auto">
+            <h1 class="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-primary leading-[1.2]">
+                วางแผนสรีระและตารางฝึก<br>
+                <span class="text-blue-600 dark:text-blue-400">แบบมืออาชีพ</span>
+            </h1>
+            <p class="text-base sm:text-lg text-slate-500 dark:text-slate-400 max-w-xl mx-auto font-normal leading-relaxed">
+                แพลตฟอร์มคำนวณอัตราการเผาผลาญ (BMR/TDEE) พร้อมระบบจัดตารางเวทเทรนนิ่งและคาร์ดิโอที่ใช้งานง่ายที่สุด
+            </p>
+            <div class="pt-8 w-full flex justify-center">
+                <button onclick="enterCalculator()" class="btn-elegant btn-primary-solid w-full max-w-xs px-8 py-4 rounded-full text-lg flex items-center justify-center gap-2 shadow-[0_10px_20px_rgba(37,99,235,0.3)]">
+                    เริ่มวิเคราะห์ข้อมูล
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MAIN APP WRAPPER ================= -->
+    <div id="mainContentWrapper" class="max-w-5xl mx-auto relative z-10 hidden pt-24 px-4">
+        
+        <!-- ================= INPUT STATION ================= -->
+        <div id="calculatorViewBlock" class="w-full fade-in-up">
+            <div id="inputPage" class="transition-all duration-500 w-full max-w-xl mx-auto">
+                <div class="text-center sm:text-left mb-6">
+                    <h2 class="text-2xl sm:text-3xl font-bold text-primary tracking-tight">ข้อมูลสรีระพื้นฐาน</h2>
+                    <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">ระบุข้อมูลเพื่อให้ระบบสร้างสมการที่แม่นยำที่สุด</p>
+                </div>
+
+                <div class="surface-card p-6 sm:p-10 w-full">
+                    <form id="calForm" class="space-y-6">
+                        
+                        <!-- Gender Selection -->
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-3">เพศ (Gender)</label>
+                            <div class="grid grid-cols-2 gap-4">
+                                <label class="group relative cursor-pointer btn-elegant">
+                                    <input type="radio" name="gender" value="male" checked class="radio-selection hidden"> 
+                                    <div class="radio-content flex items-center justify-center gap-3 p-4 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-500 transition-all">
+                                        <div class="text-2xl">👨</div>
+                                        <span class="font-semibold text-base">ชาย</span>
+                                    </div>
+                                </label>
+                                <label class="group relative cursor-pointer btn-elegant">
+                                    <input type="radio" name="gender" value="female" class="radio-selection hidden"> 
+                                    <div class="radio-content flex items-center justify-center gap-3 p-4 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-500 transition-all">
+                                        <div class="text-2xl">👩</div>
+                                        <span class="font-semibold text-base">หญิง</span>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Stats Input -->
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-sm font-semibold text-primary mb-2">อายุ (ปี)</label>
+                                <input type="number" id="age" required min="1" max="120" placeholder="เช่น 25" class="w-full px-4 py-3.5 input-elegant rounded-xl text-center sm:text-left shadow-sm">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold text-primary mb-2">น้ำหนัก (กก.)</label>
+                                <input type="number" id="weight" required min="1" step="0.1" placeholder="เช่น 65.5" class="w-full px-4 py-3.5 input-elegant rounded-xl text-center sm:text-left shadow-sm">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold text-primary mb-2">ส่วนสูง (ซม.)</label>
+                                <input type="number" id="height" required min="1" placeholder="เช่น 170" class="w-full px-4 py-3.5 input-elegant rounded-xl text-center sm:text-left shadow-sm">
+                            </div>
+                        </div>
+
+                        <!-- ACTIVITY LEVEL BUTTON -->
+                        <div class="pt-2">
+                            <label class="block text-sm font-semibold text-primary mb-3">ระดับกิจกรรม (Activity Level)</label>
+                            <input type="hidden" id="activityValue" value="1.2">
+                            
+                            <button type="button" onclick="openActivityModal()" class="w-full flex items-center justify-between p-4 sm:p-5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800/50 text-left hover:border-blue-400 dark:hover:border-blue-500 transition-all btn-elegant group shadow-sm">
+                                <div class="flex items-center gap-4">
+                                    <div class="w-12 h-12 flex items-center justify-center bg-white dark:bg-slate-700 rounded-lg shadow-sm text-xl border border-slate-100 dark:border-slate-600" id="activityIconDisplay">💻</div>
+                                    <div>
+                                        <p class="font-semibold text-primary text-base" id="activityTitleDisplay">นั่งทำงานออฟฟิศ</p>
+                                        <p class="text-xs font-normal text-slate-500 dark:text-slate-400 mt-1" id="activityDescDisplay">แทบไม่ออกกำลังกายเลย</p>
+                                    </div>
+                                </div>
+                                <div class="text-slate-400 group-hover:text-blue-500 transition-colors">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                                </div>
+                            </button>
+                        </div>
+
+                        <!-- Submit -->
+                        <div class="pt-6">
+                            <button type="submit" class="btn-elegant btn-primary-solid w-full px-6 py-4 sm:py-5 rounded-full text-lg flex items-center justify-center gap-2 shadow-[0_10px_20px_rgba(37,99,235,0.3)]">
+                                วิเคราะห์ข้อมูล
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- ================= RESULTS DASHBOARD ================= -->
+            <div id="resultPage" class="hidden space-y-8 w-full pb-10">
+                <div class="flex flex-col sm:flex-row items-center justify-between pb-2 gap-4 border-b border-slate-200 dark:border-slate-800">
+                    <div class="text-center sm:text-left">
+                        <h2 class="text-2xl sm:text-3xl font-bold text-primary tracking-tight">รายงานผลสรีระ</h2>
+                    </div>
+                    <!-- BACK BUTTON -->
+                    <button onclick="backToInput()" class="btn-elegant bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-4 py-2.5 rounded-lg text-sm font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-2 shadow-sm hover:bg-slate-50 dark:hover:bg-slate-700">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"></path></svg>
+                        แก้ไขข้อมูล
+                    </button>
+                </div>
+
+                <!-- BMR / TDEE / BMI Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 w-full">
+                    <!-- BMR -->
+                    <div class="surface-card p-6 relative overflow-hidden group hover-lift border-b-[3px] border-b-rose-500">
+                        <div class="flex justify-between items-center mb-4 relative z-10">
+                            <div class="w-10 h-10 rounded-lg bg-rose-50 dark:bg-rose-900/20 flex items-center justify-center text-rose-500 border border-rose-100 dark:border-rose-800">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                            </div>
+                            <div class="w-6 h-6 rounded-full bg-slate-50 dark:bg-slate-800 flex items-center justify-center text-xs font-bold cursor-help text-slate-400 hover:text-primary transition-colors border border-slate-200 dark:border-slate-700">?</div>
+                        </div>
+                        <div class="relative z-10">
+                            <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">พลังงานพื้นฐาน (BMR)</p>
+                            <p class="text-3xl font-bold text-primary">
+                                <span id="bmrValue" class="num-counter">0</span> <span class="text-sm font-medium text-slate-400">kcal</span>
+                            </p>
+                        </div>
+                        <div class="tooltip-clean absolute inset-0 p-6 flex flex-col justify-center bg-white/95 dark:bg-slate-800/95 z-20 rounded-[1.25rem]">
+                            <span class="text-rose-500 font-bold mb-1.5 text-sm">🔋 BMR คืออะไร?</span>
+                            <p class="text-xs font-medium leading-relaxed text-slate-600 dark:text-slate-300">พลังงานขั้นต่ำที่ร่างกายต้องการเพื่อดำรงชีวิต <span class="text-rose-600 font-bold">ห้ามทานน้อยกว่าค่านี้เด็ดขาด</span></p>
+                        </div>
+                    </div>
+
+                    <!-- TDEE -->
+                    <div class="surface-card p-6 relative overflow-hidden group hover-lift border-b-[3px] border-b-blue-500">
+                        <div class="flex justify-between items-center mb-4 relative z-10">
+                            <div class="w-10 h-10 rounded-lg bg-blue-50 dark:bg-blue-900/20 flex items-center justify-center text-blue-500 border border-blue-100 dark:border-blue-800">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z"></path></svg>
+                            </div>
+                            <div class="w-6 h-6 rounded-full bg-slate-50 dark:bg-slate-800 flex items-center justify-center text-xs font-bold cursor-help text-slate-400 hover:text-primary transition-colors border border-slate-200 dark:border-slate-700">?</div>
+                        </div>
+                        <div class="relative z-10">
+                            <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">เผาผลาญจริง (TDEE)</p>
+                            <p class="text-3xl font-bold text-blue-600 dark:text-blue-400">
+                                <span id="tdeeValue" class="num-counter">0</span> <span class="text-sm font-medium text-blue-400/60">kcal</span>
+                            </p>
+                        </div>
+                        <div class="tooltip-clean absolute inset-0 p-6 flex flex-col justify-center bg-white/95 dark:bg-slate-800/95 z-20 rounded-[1.25rem]">
+                            <span class="text-blue-500 font-bold mb-1.5 text-sm">🔥 TDEE คืออะไร?</span>
+                            <p class="text-xs font-medium leading-relaxed text-slate-600 dark:text-slate-300">พลังงานทั้งหมดที่ร่างกายคุณเผาผลาญในวันนี้ เป็นจุดตั้งต้นสำหรับกำหนดเป้าหมาย</p>
+                        </div>
+                    </div>
+
+                    <!-- BMI -->
+                    <div class="surface-card p-6 relative overflow-hidden group hover-lift border-b-[3px] border-b-emerald-500">
+                        <div class="flex justify-between items-center mb-4 relative z-10">
+                            <div class="w-10 h-10 rounded-lg bg-emerald-50 dark:bg-emerald-900/20 flex items-center justify-center text-emerald-500 border border-emerald-100 dark:border-emerald-800">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"></path></svg>
+                            </div>
+                            <div class="w-6 h-6 rounded-full bg-slate-50 dark:bg-slate-800 flex items-center justify-center text-xs font-bold cursor-help text-slate-400 hover:text-primary transition-colors border border-slate-200 dark:border-slate-700">?</div>
+                        </div>
+                        <div class="relative z-10 flex items-end justify-between">
+                            <div>
+                                <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">ดัชนีมวลกาย (BMI)</p>
+                                <p class="text-3xl font-bold text-primary">
+                                    <span id="bmiValue">0.0</span> 
+                                </p>
+                            </div>
+                            <div class="mb-1.5">
+                                <span id="bmiBadge" class="text-[10px] px-2.5 py-1 rounded bg-slate-100 dark:bg-slate-700 font-semibold text-slate-600 dark:text-slate-300">N/A</span>
+                            </div>
+                        </div>
+                        <div class="tooltip-clean absolute inset-0 p-6 flex flex-col justify-center bg-white/95 dark:bg-slate-800/95 z-20 rounded-[1.25rem]">
+                            <span class="text-emerald-500 font-bold mb-1.5 text-sm">⚖️ BMI คืออะไร?</span>
+                            <p class="text-xs font-medium leading-relaxed text-slate-600 dark:text-slate-300">เกณฑ์มาตรฐานในการประเมินสภาวะร่างกายเบื้องต้นจากน้ำหนักและส่วนสูง</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SELECT OBJECTIVE -->
+                <div class="surface-card p-6 sm:p-8 space-y-6">
+                    <div class="border-b border-slate-100 dark:border-slate-800 pb-5 text-center sm:text-left">
+                        <h4 class="text-xl font-bold text-primary">🎯 กำหนดเป้าหมาย (Objective)</h4>
+                        <p class="text-sm text-slate-500 mt-1 font-medium">คลิกเลือกเป้าหมายเพื่อรับตารางโภชนาการแบบเฉพาะตัว</p>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div id="btnLose" onclick="switchActiveGoal('lose')" class="goal-card goal-card-lose surface-inner p-5 rounded-xl flex flex-col items-center sm:items-start text-center sm:text-left inactive">
+                            <div class="w-10 h-10 rounded-full bg-white dark:bg-slate-800 flex items-center justify-center text-lg mb-4 shadow-sm border border-slate-100 dark:border-slate-700 text-rose-500">📉</div>
+                            <h5 class="text-sm font-semibold text-primary mb-1 transition-colors">ลดไขมัน / ลดน้ำหนัก</h5>
+                            <p class="text-2xl font-bold text-slate-500 transition-colors" id="valLose"><span class="num-counter">0</span> <span class="text-[10px] font-medium uppercase">kcal</span></p>
+                        </div>
+                        <div id="btnMaintain" onclick="switchActiveGoal('maintain')" class="goal-card goal-card-maintain surface-inner p-5 rounded-xl flex flex-col items-center sm:items-start text-center sm:text-left inactive">
+                            <div class="w-10 h-10 rounded-full bg-white dark:bg-slate-800 flex items-center justify-center text-lg mb-4 shadow-sm border border-slate-100 dark:border-slate-700 text-emerald-500">⚖️</div>
+                            <h5 class="text-sm font-semibold text-primary mb-1 transition-colors">รักษาสมดุลร่างกาย</h5>
+                            <p class="text-2xl font-bold text-slate-500 transition-colors" id="valMaintain"><span class="num-counter">0</span> <span class="text-[10px] font-medium uppercase">kcal</span></p>
+                        </div>
+                        <div id="btnGain" onclick="switchActiveGoal('gain')" class="goal-card goal-card-gain surface-inner p-5 rounded-xl flex flex-col items-center sm:items-start text-center sm:text-left inactive">
+                            <div class="w-10 h-10 rounded-full bg-white dark:bg-slate-800 flex items-center justify-center text-lg mb-4 shadow-sm border border-slate-100 dark:border-slate-700 text-blue-500">💪</div>
+                            <h5 class="text-sm font-semibold text-primary mb-1 transition-colors">สร้างมวลกล้ามเนื้อ</h5>
+                            <p class="text-2xl font-bold text-slate-500 transition-colors" id="valGain"><span class="num-counter">0</span> <span class="text-[10px] font-medium uppercase">kcal</span></p>
+                        </div>
+                    </div>
+
+                    <!-- Progress Bar (DYNAMIC COLOR) -->
+                    <div id="gaugeContainer" class="pt-2 opacity-30 transition-opacity duration-500 mt-2">
+                        <div class="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2.5 mb-2 overflow-hidden border border-slate-200 dark:border-slate-700 shadow-inner">
+                            <div id="calorieGlowBar" class="progress-bar-elegant h-full rounded-full w-[0%] bg-slate-300 dark:bg-slate-600"></div>
+                        </div>
+                        <div class="flex justify-between items-center text-[10px] font-bold uppercase tracking-widest">
+                            <span class="text-slate-400">Deficit (ลด)</span>
+                            <span id="barBudgetLabel" class="text-slate-400 transition-colors">รอเป้าหมาย...</span>
+                            <span class="text-slate-400">Surplus (เพิ่ม)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ================= HIDDEN BLUEPRINT ================= -->
+                <!-- SAFE CONTAINER: overflow-hidden removed dynamically after transition -->
+                <div id="hiddenBlueprintBlock" class="opacity-0 max-h-0 overflow-hidden space-y-6 w-full relative">
+                    
+                    <!-- MACRO NUTRIENTS -->
+                    <div class="surface-card p-6 sm:p-8">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-6 gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+                            <h4 class="text-lg font-bold text-primary flex items-center gap-2">
+                                สัดส่วนสารอาหารที่แนะนำ (Macros)
+                            </h4>
+                            <span class="text-[11px] text-slate-500 flex items-center gap-1.5 font-medium bg-slate-50 dark:bg-slate-800/50 px-3 py-1.5 rounded-full border border-slate-200 dark:border-slate-700">
+                                <svg class="w-3.5 h-3.5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                ชี้ที่การ์ดเพื่อดูแหล่งอาหาร
+                            </span>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
+                            <!-- PROTEIN -->
+                            <div class="surface-inner p-5 relative overflow-hidden group cursor-pointer rounded-xl transition-all btn-elegant border border-slate-200 dark:border-slate-700">
+                                <span class="block text-xs text-slate-500 dark:text-slate-400 font-semibold mb-1 uppercase tracking-widest">โปรตีน (Protein)</span>
+                                <span class="font-bold text-primary text-3xl block transition-all duration-300 group-hover:scale-95 group-hover:opacity-0">
+                                    <span id="macroProtein" class="num-counter">0</span><span class="text-lg font-medium ml-1 text-slate-400">กรัม</span>
+                                </span>
+                                <div class="tooltip-clean absolute inset-0 p-4 flex flex-col justify-center z-20 bg-white/95 dark:bg-slate-800/95 border-t-[3px] border-t-blue-500">
+                                    <span class="text-[11px] font-bold text-blue-500 mb-1 block">🥩 แหล่งโปรตีนแนะนำ</span>
+                                    <p class="text-[11px] leading-relaxed text-left text-primary font-medium">อกไก่, เนื้อวัวลีน, ไข่เต็มใบ, เวย์โปรตีน, เทมเป้, กรีกโยเกิร์ต</p>
+                                </div>
+                            </div>
+                            
+                            <!-- CARBS -->
+                            <div class="surface-inner p-5 relative overflow-hidden group cursor-pointer rounded-xl transition-all btn-elegant border border-slate-200 dark:border-slate-700">
+                                <span class="block text-xs text-slate-500 dark:text-slate-400 font-semibold mb-1 uppercase tracking-widest">คาร์โบไฮเดรต</span>
+                                <span class="font-bold text-primary text-3xl block transition-all duration-300 group-hover:scale-95 group-hover:opacity-0">
+                                    <span id="macroCarb" class="num-counter">0</span><span class="text-lg font-medium ml-1 text-slate-400">กรัม</span>
+                                </span>
+                                <div class="tooltip-clean absolute inset-0 p-4 flex flex-col justify-center z-20 bg-white/95 dark:bg-slate-800/95 border-t-[3px] border-t-emerald-500">
+                                    <span class="text-[11px] font-bold text-emerald-500 mb-1 block">🍚 แหล่งคาร์บแนะนำ</span>
+                                    <p class="text-[11px] leading-relaxed text-left text-primary font-medium">ข้าวกล้อง/ไรซ์เบอร์รี่, มันหวาน, ข้าวโอ๊ต, ขนมปังโฮลวีต, ฟักทอง</p>
+                                </div>
+                            </div>
+                            
+                            <!-- FATS -->
+                            <div class="surface-inner p-5 relative overflow-hidden group cursor-pointer rounded-xl transition-all btn-elegant border border-slate-200 dark:border-slate-700">
+                                <span class="block text-xs text-slate-500 dark:text-slate-400 font-semibold mb-1 uppercase tracking-widest">ไขมันดี (Fats)</span>
+                                <span class="font-bold text-primary text-3xl block transition-all duration-300 group-hover:scale-95 group-hover:opacity-0">
+                                    <span id="macroFat" class="num-counter">0</span><span class="text-lg font-medium ml-1 text-slate-400">กรัม</span>
+                                </span>
+                                <div class="tooltip-clean absolute inset-0 p-4 flex flex-col justify-center z-20 bg-white/95 dark:bg-slate-800/95 border-t-[3px] border-t-orange-500">
+                                    <span class="text-[11px] font-bold text-orange-500 mb-1 block">🥑 แหล่งไขมันแนะนำ</span>
+                                    <p class="text-[11px] leading-relaxed text-left text-primary font-medium">อะโวคาโด, อัลมอนด์, น้ำมันมะกอกสกัดเย็น, ปลาทะเล, เนยถั่ว</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- STRATEGY -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
+                        <div class="surface-card p-6 border-l-[3px] border-l-blue-500">
+                            <h4 class="text-sm font-bold text-primary flex items-center gap-2 mb-3">
+                                🥗 กฎโภชนาการ
+                            </h4>
+                            <p id="foodContent" class="text-[13px] leading-relaxed text-slate-600 dark:text-slate-300"></p>
+                        </div>
+                        <div class="surface-card p-6 border-l-[3px] border-l-emerald-500">
+                            <h4 class="text-sm font-bold text-primary flex items-center gap-2 mb-3">
+                                🚶‍♂️ กิจกรรมเสริม (NEAT)
+                            </h4>
+                            <p id="exerciseContent" class="text-[13px] leading-relaxed text-slate-600 dark:text-slate-300"></p>
+                        </div>
+                    </div>
+
+                    <!-- MEAL RECOMMENDATIONS -->
+                    <div class="surface-card p-6 sm:p-8">
+                        <h4 class="text-lg font-bold text-primary mb-5 flex items-center gap-2 border-b border-slate-100 dark:border-slate-800 pb-4">
+                            ไอเดียเมนูอาหารเบื้องต้น
+                        </h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 w-full">
+                            <div class="surface-inner p-4 rounded-xl border-l-2 border-l-blue-400">
+                                <span class="text-[10px] text-slate-500 font-semibold uppercase tracking-widest block mb-1">มื้อเช้า</span>
+                                <p id="menuBreakfast" class="text-sm font-medium leading-relaxed text-primary"></p>
+                            </div>
+                            <div class="surface-inner p-4 rounded-xl border-l-2 border-l-emerald-400">
+                                <span class="text-[10px] text-slate-500 font-semibold uppercase tracking-widest block mb-1">มื้อเที่ยง</span>
+                                <p id="menuLunch" class="text-sm font-medium leading-relaxed text-primary"></p>
+                            </div>
+                            <div class="surface-inner p-4 rounded-xl border-l-2 border-l-indigo-400">
+                                <span class="text-[10px] text-slate-500 font-semibold uppercase tracking-widest block mb-1">มื้อเย็น</span>
+                                <p id="menuDinner" class="text-sm font-medium leading-relaxed text-primary"></p>
+                            </div>
+                        </div>
+
+                        <div class="mt-5 p-4 bg-slate-50 dark:bg-slate-800/50 rounded-lg text-[12px] text-slate-600 dark:text-slate-400 leading-relaxed border border-slate-100 dark:border-slate-700">
+                            <span class="font-bold text-slate-800 dark:text-slate-200">หมายเหตุ:</span> เมนูเป็นเพียงไอเดีย คุณสามารถปรับเปลี่ยนวัตถุดิบเองได้ ขอเพียงแคลอรี่รวมต่อวันอยู่ในโควต้า
+                        </div>
+                    </div>
+
+                    <!-- TRIGGER BUTTON FOR WORKOUT SYSTEM -->
+                    <div id="workoutTriggerBlock" class="hidden w-full flex justify-center mt-10 pb-6 transition-all duration-500">
+                        <button onclick="openWorkoutSystem()" class="btn-elegant btn-primary-solid w-full max-w-2xl px-8 py-5 rounded-full font-bold text-xl sm:text-2xl flex items-center justify-center gap-2 shadow-[0_10px_30px_rgba(37,99,235,0.3)]">
+                            ออกแบบตารางฝึกซ้อม 
+                            <svg class="w-6 h-6 sm:w-7 sm:h-7 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                        </button>
+                    </div>
+
+                    <!-- ================= INTERACTIVE WORKOUT CART SYSTEM ================= -->
+                    <div id="workoutSystemBlock" class="opacity-0 max-h-0 overflow-hidden w-full mt-8 pt-4 border-t border-slate-200 dark:border-slate-800">
+                        
+                        <div class="mb-8 pb-6 border-b border-slate-200 dark:border-slate-800">
+                            <h3 class="text-2xl sm:text-3xl font-bold text-primary">ตารางการฝึกซ้อม (Workout Plan)</h3>
+                            <p class="text-sm text-slate-500 dark:text-slate-400 mt-2">คลิกเลือกท่าเวทเทรนนิ่งหรือคาร์ดิโอ เพื่อนำเข้าตะกร้าและบันทึกประวัติ</p>
+                        </div>
+
+                        <!-- 2-COLUMN LAYOUT -->
+                        <div class="flex flex-col lg:flex-row gap-6 sm:gap-8">
+                            
+                            <!-- LEFT: SELECTION AREA -->
+                            <div class="lg:w-[55%] xl:w-[60%] space-y-6">
+                                <div class="surface-card p-6 sm:p-8 h-full flex flex-col">
+                                    
+                                    <!-- TYPE SELECTOR TABS -->
+                                    <div class="flex gap-2 mb-6 bg-slate-100 dark:bg-slate-800 p-1 rounded-lg">
+                                        <button id="tabQuestWeight" onclick="switchQuestType('weight')" class="flex-1 py-2.5 text-sm font-semibold rounded-md transition-all bg-white text-primary shadow-sm border border-slate-200 dark:bg-slate-700 dark:border-slate-600 dark:text-white btn-modern active">เวทเทรนนิ่ง</button>
+                                        <button id="tabQuestCardio" onclick="switchQuestType('cardio')" class="flex-1 py-2.5 text-sm font-semibold rounded-md transition-all text-slate-500 hover:text-primary dark:text-slate-400 dark:hover:text-white border border-transparent btn-modern cursor-pointer">คาร์ดิโอ</button>
+                                    </div>
+
+                                    <!-- CONFIGURATOR BLOCK -->
+                                    <div id="workoutConfigurator" class="mb-6 space-y-6 border-b border-slate-200 dark:border-slate-700 pb-6">
+                                        
+                                        <!-- WEIGHT CONFIG -->
+                                        <div id="weightConfig" class="space-y-5">
+                                            <div>
+                                                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-3 block uppercase tracking-wider">รูปแบบตารางฝึก</span>
+                                                <div class="flex flex-wrap gap-2">
+                                                    <button onclick="selectWeightSplit('ppl')" id="btnSplitPPL" class="split-btn px-4 py-2 rounded-full border border-slate-300 dark:border-slate-600 text-[13px] font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors btn-elegant">
+                                                        ผลัก/ดึง/ขา (PPL)
+                                                    </button>
+                                                    <button onclick="selectWeightSplit('upper_lower')" id="btnSplitUL" class="split-btn px-4 py-2 rounded-full border border-slate-300 dark:border-slate-600 text-[13px] font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors btn-elegant">
+                                                        บน/ล่าง (Upper/Lower)
+                                                    </button>
+                                                    <button onclick="selectWeightSplit('bro_split')" id="btnSplitBro" class="split-btn px-4 py-2 rounded-full border border-slate-300 dark:border-slate-600 text-[13px] font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors btn-elegant">
+                                                        เล่นทีละส่วน
+                                                    </button>
+                                                </div>
+                                            </div>
+                                            
+                                            <!-- PROS & CONS BOX -->
+                                            <div class="bg-blue-50 dark:bg-slate-800/80 p-4 rounded-xl border border-blue-100 dark:border-slate-700">
+                                                <p class="text-[13px] font-bold text-blue-600 dark:text-blue-400 mb-1">💡 จุดเด่น: <span id="splitPros" class="font-normal text-slate-600 dark:text-slate-300">...</span></p>
+                                                <p class="text-[13px] font-bold text-rose-500 dark:text-rose-400">⚠️ ข้อระวัง: <span id="splitCons" class="font-normal text-slate-600 dark:text-slate-300">...</span></p>
+                                            </div>
+                                            
+                                            <!-- DAY SELECTOR -->
+                                            <div class="pt-2">
+                                                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-3 block uppercase tracking-wider">ส่วนที่จะเล่น</span>
+                                                <div id="daySelectorContainer" class="flex flex-wrap gap-2">
+                                                    <!-- Injected dynamically -->
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- CARDIO CONFIG -->
+                                        <div id="cardioConfig" class="hidden space-y-5">
+                                            <div>
+                                                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-3 block uppercase tracking-wider">โซนคาร์ดิโอ</span>
+                                                <div class="flex flex-wrap gap-2">
+                                                    <button onclick="selectCardioZone('zone2')" id="btnZone2" class="zone-btn px-4 py-2 rounded-full border border-slate-300 dark:border-slate-600 text-[13px] font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors btn-elegant">
+                                                        Zone 2 (เผาไขมัน)
+                                                    </button>
+                                                    <button onclick="selectCardioZone('zone3')" id="btnZone3" class="zone-btn px-4 py-2 rounded-full border border-slate-300 dark:border-slate-600 text-[13px] font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors btn-elegant">
+                                                        Zone 3 (แอโรบิค)
+                                                    </button>
+                                                    <button onclick="selectCardioZone('zone45')" id="btnZone45" class="zone-btn px-4 py-2 rounded-full border border-slate-300 dark:border-slate-600 text-[13px] font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors btn-elegant">
+                                                        Zone 4-5 (HIIT)
+                                                    </button>
+                                                </div>
+                                            </div>
+                                            <div class="bg-blue-50 dark:bg-slate-800/80 p-4 rounded-xl border border-blue-100 dark:border-slate-700">
+                                                <p class="text-[13px] font-bold text-blue-600 dark:text-blue-400">💡 คำแนะนำ: <span id="zoneDesc" class="font-normal text-slate-600 dark:text-slate-300">...</span></p>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- AVAILABLE QUESTS (CLICKABLE CARDS) -->
+                                    <div class="flex items-center justify-between mb-3">
+                                        <h4 class="text-sm font-semibold text-primary">รายการท่าที่แนะนำ (คลิกเพื่อเพิ่ม)</h4>
+                                    </div>
+                                    
+                                    <ul id="availableQuestList" class="space-y-2 flex-1"></ul>
+
+                                    <!-- PINNED Custom Input Field -->
+                                    <div class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center gap-3">
+                                        <div class="relative flex-1">
+                                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                                <span class="text-slate-400">✍️</span>
+                                            </div>
+                                            <input type="text" id="customQuestInput" onkeypress="handleCustomQuestEnter(event)" class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/50 focus:bg-white dark:focus:bg-slate-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 dark:focus:ring-blue-900 transition-all text-sm font-medium text-primary" placeholder="พิมพ์เพิ่มท่าส่วนตัว (เช่น วิดพื้น 3x10)">
+                                        </div>
+                                        <button type="button" onclick="addCustomQuest()" class="btn-elegant bg-blue-600 hover:bg-blue-700 text-white rounded-xl px-5 py-3 text-sm font-bold shadow-md hover:shadow-lg transition-all shrink-0 flex items-center gap-2">
+                                            เพิ่ม
+                                        </button>
+                                    </div>
+
+                                </div>
+                            </div>
+
+                            <!-- RIGHT: SIDEBAR CART -->
+                            <div class="lg:w-[45%] xl:w-[40%]">
+                                <div class="surface-inner p-6 sm:p-8 rounded-2xl lg:sticky lg:top-24 flex flex-col h-[500px]">
+                                    <div class="border-b border-slate-200 dark:border-slate-700 pb-4 mb-4">
+                                        <h3 class="text-lg font-bold text-primary flex items-center gap-2">
+                                            ตะกร้าการฝึกซ้อม
+                                        </h3>
+                                        <p class="text-xs text-slate-500 mt-1 font-medium">รายการท่าที่คุณเลือกไว้</p>
+                                    </div>
+
+                                    <div class="flex-1 overflow-y-auto pr-2 mb-4 custom-scrollbar" id="cartContainer">
+                                        <ul id="cartList" class="space-y-2">
+                                            <!-- Cart Items Injected Here -->
+                                        </ul>
+                                        <!-- Empty State -->
+                                        <div id="cartEmptyState" class="text-center py-10 opacity-50 flex flex-col items-center justify-center h-full">
+                                            <div class="w-12 h-12 rounded-full bg-slate-200 dark:bg-slate-700 flex items-center justify-center mb-3">
+                                                <svg class="w-6 h-6 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                                            </div>
+                                            <p class="text-xs font-medium text-slate-500 dark:text-slate-400">ยังไม่มีท่าออกกำลังกาย<br>คลิกการ์ดด้านซ้ายเพื่อเพิ่ม</p>
+                                        </div>
+                                    </div>
+
+                                    <!-- Cart Summary & Save -->
+                                    <div class="pt-4 border-t border-slate-200 dark:border-slate-700 mt-auto">
+                                        <div class="flex justify-between items-center mb-4 bg-white dark:bg-slate-800 p-4 rounded-xl border border-slate-200 dark:border-slate-700 gap-2">
+                                            <span class="text-sm font-semibold text-slate-600 dark:text-slate-400">เผาผลาญประมาณ</span>
+                                            <p class="text-3xl font-black text-blue-600 dark:text-blue-400 leading-none cart-cal-display transition-colors">
+                                                <span id="cartCalories">0</span><span class="text-[12px] ml-1 uppercase text-slate-500 font-medium">kcal</span>
+                                            </p>
+                                        </div>
+                                        <button onclick="saveWorkoutHistory()" id="saveCartBtn" class="btn-elegant w-full bg-slate-900 hover:bg-slate-800 text-white dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100 px-4 py-4 rounded-[1.5rem] font-bold text-lg flex items-center justify-center gap-2 transition-colors opacity-50 cursor-not-allowed">
+                                            🏆 บันทึกข้อมูลวันนี้
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODALS ================= -->
+    
+    <!-- ACTIVITY MODAL -->
+    <div id="activityModal" class="fixed inset-0 z-[120] hidden flex-col items-center justify-end sm:justify-center">
+        <div class="absolute inset-0 bg-slate-900/40 backdrop-blur-sm opacity-0 transition-opacity duration-300" id="activityModalBackdrop" onclick="closeActivityModal()"></div>
+        
+        <div id="activityModalContent" class="relative z-10 bg-white dark:bg-slate-800 w-full max-w-md rounded-t-[2rem] sm:rounded-3xl p-6 sm:p-8 transform translate-y-full sm:translate-y-10 opacity-0 transition-all duration-300 shadow-2xl border border-slate-200 dark:border-slate-700">
+            <div class="flex justify-between items-center mb-5 border-b border-slate-100 dark:border-slate-700 pb-4">
+                <div>
+                    <h3 class="text-lg font-bold text-primary">เลือกระดับกิจกรรม</h3>
+                    <p class="text-xs text-slate-500 mt-1 font-medium">ปกติคุณออกกำลังกายบ่อยแค่ไหน?</p>
+                </div>
+                <button type="button" onclick="closeActivityModal()" class="w-8 h-8 flex items-center justify-center rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500 hover:text-slate-800 dark:hover:text-white transition-colors">✕</button>
+            </div>
+            
+            <div class="space-y-3">
+                <button type="button" onclick="selectActivity(1.2, '💻', 'นั่งทำงานออฟฟิศ', 'แทบไม่ออกกำลังกายเลย')" class="w-full flex items-center gap-4 p-4 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-blue-500 hover:bg-blue-50 dark:hover:bg-slate-700/50 transition-colors text-left group">
+                    <div class="w-10 h-10 rounded-lg bg-slate-100 dark:bg-slate-700 flex items-center justify-center text-xl group-hover:bg-white dark:group-hover:bg-slate-800 transition-colors shadow-sm border border-slate-200 dark:border-slate-600">💻</div>
+                    <div>
+                        <p class="font-bold text-primary text-sm">นั่งทำงานออฟฟิศ</p>
+                        <p class="text-xs font-medium text-slate-500 mt-0.5">แทบไม่ออกกำลังกายเลย</p>
+                    </div>
+                </button>
+                <button type="button" onclick="selectActivity(1.375, '🚶‍♂️', 'ขยับตัวบ้าง', 'ออกกำลังกาย 1-3 วัน/สัปดาห์')" class="w-full flex items-center gap-4 p-4 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-blue-500 hover:bg-blue-50 dark:hover:bg-slate-700/50 transition-colors text-left group">
+                    <div class="w-10 h-10 rounded-lg bg-slate-100 dark:bg-slate-700 flex items-center justify-center text-xl group-hover:bg-white dark:group-hover:bg-slate-800 transition-colors shadow-sm border border-slate-200 dark:border-slate-600">🚶‍♂️</div>
+                    <div>
+                        <p class="font-bold text-primary text-sm">ขยับตัวบ้าง</p>
+                        <p class="text-xs font-medium text-blue-500 mt-0.5">ออกกำลังกาย 1-3 วัน/สัปดาห์</p>
+                    </div>
+                </button>
+                <button type="button" onclick="selectActivity(1.55, '🏃‍♂️', 'แอคทีฟสม่ำเสมอ', 'ออกกำลังกาย 3-5 วัน/สัปดาห์')" class="w-full flex items-center gap-4 p-4 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-blue-500 hover:bg-blue-50 dark:hover:bg-slate-700/50 transition-colors text-left group">
+                    <div class="w-10 h-10 rounded-lg bg-slate-100 dark:bg-slate-700 flex items-center justify-center text-xl group-hover:bg-white dark:group-hover:bg-slate-800 transition-colors shadow-sm border border-slate-200 dark:border-slate-600">🏃‍♂️</div>
+                    <div>
+                        <p class="font-bold text-primary text-sm">แอคทีฟสม่ำเสมอ</p>
+                        <p class="text-xs font-medium text-emerald-500 mt-0.5">ออกกำลังกาย 3-5 วัน/สัปดาห์</p>
+                    </div>
+                </button>
+                <button type="button" onclick="selectActivity(1.725, '🔥', 'พลังงานล้นเหลือ', 'ใช้แรงงาน / เล่นกีฬาหนักมาก')" class="w-full flex items-center gap-4 p-4 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-blue-500 hover:bg-blue-50 dark:hover:bg-slate-700/50 transition-colors text-left group">
+                    <div class="w-10 h-10 rounded-lg bg-slate-100 dark:bg-slate-700 flex items-center justify-center text-xl group-hover:bg-white dark:group-hover:bg-slate-800 transition-colors shadow-sm border border-slate-200 dark:border-slate-600">🔥</div>
+                    <div>
+                        <p class="font-bold text-primary text-sm">พลังงานล้นเหลือ</p>
+                        <p class="text-xs font-medium text-rose-500 mt-0.5">ใช้แรงงาน / เล่นกีฬาหนักมาก</p>
+                    </div>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- HISTORY MODAL (WITH INDIVIDUAL DELETE) -->
+    <div id="historyModal" class="fixed inset-0 z-[120] hidden flex-col items-center justify-end sm:justify-center">
+        <div class="absolute inset-0 bg-slate-900/40 backdrop-blur-sm opacity-0 transition-opacity duration-300" id="historyModalBackdrop" onclick="closeHistoryModal()"></div>
+        
+        <div id="historyModalContent" class="relative z-10 bg-white dark:bg-slate-800 w-full max-w-lg rounded-t-3xl sm:rounded-2xl p-6 sm:p-8 transform translate-y-full sm:translate-y-10 opacity-0 transition-all duration-300 shadow-2xl border border-slate-200 dark:border-slate-700 flex flex-col max-h-[90vh]">
+            <div class="flex justify-between items-center mb-5 border-b border-slate-100 dark:border-slate-700 pb-4 shrink-0">
+                <div>
+                    <h3 class="text-lg font-bold text-primary">ประวัติการฝึกซ้อม</h3>
+                    <p class="text-xs text-slate-500 mt-1 font-medium">บันทึกการออกกำลังกายของคุณ</p>
+                </div>
+                <button type="button" onclick="closeHistoryModal()" class="w-8 h-8 flex items-center justify-center rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500 hover:text-slate-800 dark:hover:text-white transition-colors">✕</button>
+            </div>
+            
+            <div id="historyListContainer" class="space-y-3 overflow-y-auto pr-2 pb-2 flex-1 custom-scrollbar">
+                <!-- History items injected here via JS -->
+            </div>
+
+            <!-- CLEAR ALL HISTORY BUTTON -->
+            <div id="clearHistoryBlock" class="hidden mt-4 pt-4 border-t border-slate-100 dark:border-slate-700 shrink-0">
+                <button onclick="clearWorkoutHistory()" class="w-full py-2.5 rounded-xl text-sm font-semibold text-rose-500 bg-rose-50 hover:bg-rose-100 dark:bg-rose-900/10 dark:hover:bg-rose-900/30 transition-colors flex items-center justify-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                    ล้างประวัติทั้งหมด
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= DATABASE & LOGIC ================= -->
+    <script>
+        function safeExecution(fn) { try { fn(); } catch(e) { console.error("Execution Error:", e); } }
+
+        // Activity Modal Logic
+        function openActivityModal() {
+            const modal = document.getElementById('activityModal');
+            const backdrop = document.getElementById('activityModalBackdrop');
+            const content = document.getElementById('activityModalContent');
+            modal.classList.remove('hidden');
+            modal.style.display = 'flex';
+            setTimeout(() => {
+                backdrop.classList.remove('opacity-0');
+                content.classList.remove('opacity-0', 'translate-y-full', 'sm:translate-y-10');
+            }, 10);
+        }
+
+        function closeActivityModal() {
+            const modal = document.getElementById('activityModal');
+            const backdrop = document.getElementById('activityModalBackdrop');
+            const content = document.getElementById('activityModalContent');
+            backdrop.classList.add('opacity-0');
+            content.classList.add('opacity-0', 'translate-y-full', 'sm:translate-y-10');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.style.display = 'none';
+            }, 300);
+        }
+
+        function selectActivity(value, icon, title, desc) {
+            document.getElementById('activityValue').value = value;
+            document.getElementById('activityIconDisplay').innerText = icon;
+            document.getElementById('activityTitleDisplay').innerText = title;
+            document.getElementById('activityDescDisplay').innerText = desc;
+            closeActivityModal();
+        }
+
+        // History Modal Logic
+        function openHistoryModal() {
+            const modal = document.getElementById('historyModal');
+            const backdrop = document.getElementById('historyModalBackdrop');
+            const content = document.getElementById('historyModalContent');
+            const container = document.getElementById('historyListContainer');
+            const clearBtn = document.getElementById('clearHistoryBlock');
+            
+            const history = JSON.parse(localStorage.getItem('fit_modern_history') || '[]');
+            container.innerHTML = '';
+            
+            if(history.length === 0) {
+                if(clearBtn) clearBtn.classList.add('hidden');
+                container.innerHTML = `
+                    <div class="text-center py-8">
+                        <div class="text-3xl mb-3 opacity-30">📋</div>
+                        <p class="text-slate-500 dark:text-slate-400 font-medium text-xs">ยังไม่มีประวัติการออกกำลังกาย<br>เริ่มจัดตารางและบันทึกได้เลย</p>
+                    </div>`;
+            } else {
+                if(clearBtn) clearBtn.classList.remove('hidden');
+                history.forEach((item, index) => {
+                    const card = document.createElement('div');
+                    card.className = "surface-inner p-4 rounded-xl border border-slate-200 dark:border-slate-700";
+                    
+                    let workoutHtml = item.workouts.map(w => `<li class="text-[11px] font-medium text-slate-600 dark:text-slate-400 flex gap-2 items-start"><span class="text-blue-500 mt-0.5 text-[10px]">●</span> <span>${w}</span></li>`).join('');
+                    
+                    card.innerHTML = `
+                        <div class="flex justify-between items-start mb-3 border-b border-slate-200 dark:border-slate-700 pb-3 relative">
+                            <div>
+                                <span class="text-sm font-semibold text-primary block">${item.date}</span>
+                                <span class="text-[10px] font-medium text-slate-500">${item.time}</span>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <span class="text-xs font-semibold text-blue-600 dark:text-blue-400">
+                                    ${item.calories.toLocaleString()} kcal
+                                </span>
+                                <!-- INDIVIDUAL DELETE BUTTON -->
+                                <button onclick="deleteSingleHistory(${index})" class="text-slate-400 hover:text-rose-500 transition-colors p-1 rounded-md hover:bg-rose-50 dark:hover:bg-rose-900/30" title="ลบรายการนี้">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                </button>
+                            </div>
+                        </div>
+                        <ul class="space-y-1.5 pl-1">${workoutHtml}</ul>
+                    `;
+                    container.appendChild(card);
+                });
+            }
+
+            modal.classList.remove('hidden');
+            modal.style.display = 'flex';
+            setTimeout(() => {
+                backdrop.classList.remove('opacity-0');
+                content.classList.remove('opacity-0', 'translate-y-full', 'sm:translate-y-10');
+            }, 10);
+        }
+
+        function closeHistoryModal() {
+            const modal = document.getElementById('historyModal');
+            const backdrop = document.getElementById('historyModalBackdrop');
+            const content = document.getElementById('historyModalContent');
+            backdrop.classList.add('opacity-0');
+            content.classList.add('opacity-0', 'translate-y-full', 'sm:translate-y-10');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.style.display = 'none';
+            }, 300);
+        }
+
+        function deleteSingleHistory(index) {
+            if(confirm('คุณต้องการลบประวัติการฝึกซ้อมนี้ใช่หรือไม่?')) {
+                let history = JSON.parse(localStorage.getItem('fit_modern_history') || '[]');
+                history.splice(index, 1);
+                localStorage.setItem('fit_modern_history', JSON.stringify(history));
+                openHistoryModal(); // Refresh modal
+            }
+        }
+
+        function clearWorkoutHistory() {
+            if(confirm('คุณแน่ใจหรือไม่ว่าต้องการล้างประวัติการฝึกซ้อมทั้งหมด? (ไม่สามารถกู้คืนได้)')) {
+                localStorage.removeItem('fit_modern_history');
+                openHistoryModal(); // Refresh modal
+            }
+        }
+
+        // Animation Utilities
+        function animateValue(obj, start, end, duration) {
+            if(!obj) return;
+            let startTimestamp = null;
+            const step = (timestamp) => {
+                if (!startTimestamp) startTimestamp = timestamp;
+                const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+                const easeOut = 1 - Math.pow(1 - progress, 3);
+                obj.innerHTML = Math.floor(easeOut * (end - start) + start).toLocaleString();
+                if (progress < 1) {
+                    window.requestAnimationFrame(step);
+                } else {
+                    obj.innerHTML = end.toLocaleString(); 
+                }
+            };
+            window.requestAnimationFrame(step);
+        }
+
+        function fireConfetti() {
+            const colors = ['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6'];
+            for(let i=0; i<40; i++) {
+                let conf = document.createElement('div');
+                conf.style.position = 'fixed';
+                conf.style.width = Math.random() > 0.5 ? '4px' : '6px';
+                conf.style.height = conf.style.width;
+                conf.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                conf.style.borderRadius = '50%';
+                conf.style.left = Math.random() * 100 + 'vw';
+                conf.style.top = '-5vh';
+                conf.style.zIndex = '9999';
+                conf.style.pointerEvents = 'none';
+                
+                let duration = Math.random() * 2 + 1.5;
+                let sway = (Math.random() - 0.5) * 200;
+                
+                conf.style.transition = `transform ${duration}s cubic-bezier(0.25, 0.46, 0.45, 0.94), opacity ${duration}s ease-in`;
+                document.body.appendChild(conf);
+                
+                setTimeout(() => {
+                    conf.style.transform = `translateY(110vh) translateX(${sway}px) rotate(${Math.random()*360}deg)`;
+                    conf.style.opacity = '0';
+                }, 20);
+                setTimeout(() => conf.remove(), duration * 1000);
+            }
+        }
+
+        function toggleGlobalMatrixTheme() {
+            const body = document.body;
+            const toggleIcon = document.getElementById('themeToggleIcon');
+            if (body.classList.contains('dark-mode')) {
+                body.classList.remove('dark-mode');
+                body.classList.add('light-mode');
+                toggleIcon.innerText = "🌙";
+            } else {
+                body.classList.remove('light-mode');
+                body.classList.add('dark-mode');
+                toggleIcon.innerText = "☀️";
+            }
+        }
+
+        // Routing Logic
+        function enterCalculator() {
+            document.getElementById('introPage').classList.add('fade-out');
+
+            setTimeout(() => {
+                document.getElementById('introPage').style.display = 'none';
+                document.getElementById('mainContentWrapper').classList.remove('hidden');
+                document.getElementById('mainContentWrapper').classList.add('fade-in-up');
+                document.getElementById('navActions').classList.remove('hidden');
+                document.getElementById('calculatorViewBlock').classList.remove('hidden');
+            }, 300);
+        }
+
+        function backToInput() {
+            document.getElementById('resultPage').classList.remove('fade-in');
+            document.getElementById('resultPage').classList.add('fade-out');
+            
+            // Safe removal of Workout System
+            const workoutSystemBlock = document.getElementById('workoutSystemBlock');
+            if(workoutSystemBlock) {
+                workoutSystemBlock.classList.add('opacity-0');
+                workoutSystemBlock.style.maxHeight = '0px';
+                setTimeout(() => { workoutSystemBlock.classList.add('overflow-hidden'); }, 800);
+            }
+            
+            document.getElementById('workoutTriggerBlock').classList.add('hidden');
+            
+            setTimeout(() => {
+                document.getElementById('resultPage').classList.add('hidden');
+                document.getElementById('resultPage').classList.remove('fade-out');
+                
+                document.getElementById('inputPage').classList.remove('hidden');
+                document.getElementById('inputPage').classList.add('fade-in-up');
+                
+                activeGoalSelection = "";
+                dailyCart = [];
+                renderCart();
+                resetScenarioCards();
+                
+                // RESET PROGRESS BAR & COLORS
+                document.getElementById('calorieGlowBar').className = "progress-bar-elegant h-full rounded-full w-[0%] bg-slate-300 dark:bg-slate-600";
+                document.getElementById('barBudgetLabel').innerText = "รอเป้าหมาย...";
+                document.getElementById('barBudgetLabel').className = "text-slate-400 font-bold transition-colors";
+                
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }, 300);
+        }
+
+        function exitToHub() {
+            document.getElementById('mainContentWrapper').classList.add('fade-out');
+            document.getElementById('navActions').classList.add('hidden'); 
+
+            setTimeout(() => {
+                document.getElementById('mainContentWrapper').classList.add('hidden');
+                document.getElementById('mainContentWrapper').classList.remove('fade-in-up', 'fade-out');
+                document.getElementById('calculatorViewBlock').classList.add('hidden');
+                document.getElementById('resultPage').classList.add('hidden');
+                document.getElementById('inputPage').classList.remove('hidden');
+                
+                document.getElementById('introPage').style.display = 'flex';
+                document.getElementById('introPage').classList.remove('fade-out');
+                document.getElementById('introPage').classList.add('fade-in-up');
+                
+                clearBlueprintUI();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }, 300);
+        }
+
+        // Calculation State
+        let globalWeight = 0;
+        let globalBmi = 0; 
+        let globalTdee = 0;
+        let activeGoalSelection = "";
+        let caloriesLoseBudget = 0;
+        let caloriesMaintainBudget = 0;
+        let caloriesGainBudget = 0;
+
+        document.getElementById('calForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const loadingScreen = document.getElementById('loadingScreen');
+            loadingScreen.classList.remove('hidden');
+            loadingScreen.style.display = 'flex';
+            setTimeout(() => loadingScreen.classList.add('opacity-100'), 10);
+            
+            setTimeout(() => {
+                loadingScreen.classList.remove('opacity-100');
+                setTimeout(() => {
+                    loadingScreen.classList.add('hidden');
+                    loadingScreen.style.display = 'none';
+                }, 300);
+
+                safeExecution(() => {
+                    const gender = document.querySelector('input[name="gender"]:checked').value;
+                    const age = parseFloat(document.getElementById('age').value);
+                    const weight = parseFloat(document.getElementById('weight').value);
+                    const height = parseFloat(document.getElementById('height').value);
+                    const activityMultiplier = parseFloat(document.getElementById('activityValue').value);
+
+                    globalWeight = weight;
+
+                    let bmr = (gender === 'male') ? (10 * weight) + (6.25 * height) - (5 * age) + 5 : (10 * weight) + (6.25 * height) - (5 * age) - 161;
+                    globalTdee = bmr * activityMultiplier;
+
+                    const heightInMeters = height / 100;
+                    globalBmi = weight / (heightInMeters * heightInMeters);
+                    const bmiBadge = document.getElementById('bmiBadge');
+                    
+                    document.getElementById('bmiValue').innerText = globalBmi.toFixed(1);
+                    
+                    if (globalBmi < 18.5) {
+                        bmiBadge.innerText = "น้ำหนักน้อย";
+                        bmiBadge.className = "text-[10px] px-2.5 py-1 rounded bg-blue-100 text-blue-700 dark:bg-slate-700 dark:text-blue-300 font-semibold";
+                    } else if (globalBmi >= 18.5 && globalBmi < 25) {
+                        bmiBadge.innerText = "สมส่วนสุขภาพดี";
+                        bmiBadge.className = "text-[10px] px-2.5 py-1 rounded bg-emerald-100 text-emerald-700 dark:bg-slate-700 dark:text-emerald-300 font-semibold";
+                    } else if (globalBmi >= 25 && globalBmi < 30) {
+                        bmiBadge.innerText = "น้ำหนักเกินนิดๆ";
+                        bmiBadge.className = "text-[10px] px-2.5 py-1 rounded bg-orange-100 text-orange-700 dark:bg-slate-700 dark:text-orange-300 font-semibold";
+                    } else {
+                        bmiBadge.innerText = "โรคอ้วน";
+                        bmiBadge.className = "text-[10px] px-2.5 py-1 rounded bg-rose-100 text-rose-700 dark:bg-slate-700 dark:text-rose-300 font-semibold";
+                    }
+
+                    caloriesLoseBudget = Math.round(globalTdee - 500);
+                    caloriesMaintainBudget = Math.round(globalTdee);
+                    caloriesGainBudget = Math.round(globalTdee + 400);
+
+                    animateValue(document.getElementById('bmrValue'), 0, Math.round(bmr), 800);
+                    animateValue(document.getElementById('tdeeValue'), 0, Math.round(globalTdee), 1000);
+                    
+                    document.getElementById('valLose').querySelector('.num-counter').innerText = caloriesLoseBudget.toLocaleString();
+                    document.getElementById('valMaintain').querySelector('.num-counter').innerText = caloriesMaintainBudget.toLocaleString();
+                    document.getElementById('valGain').querySelector('.num-counter').innerText = caloriesGainBudget.toLocaleString();
+
+                    clearBlueprintUI();
+                    document.getElementById('inputPage').classList.add('hidden');
+                    document.getElementById('inputPage').classList.remove('fade-in-up');
+                    document.getElementById('resultPage').classList.remove('hidden');
+                    document.getElementById('resultPage').classList.add('fade-in');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                });
+            }, 800); 
+        });
+
+        function clearBlueprintUI() {
+            const hiddenBlueprintBlock = document.getElementById('hiddenBlueprintBlock');
+            // Safe Reset
+            hiddenBlueprintBlock.classList.add('overflow-hidden');
+            hiddenBlueprintBlock.classList.add('opacity-0');
+            hiddenBlueprintBlock.style.maxHeight = '0px';
+
+            document.getElementById('gaugeContainer').classList.add('opacity-30');
+            document.getElementById('barBudgetLabel').innerText = "รอการเลือกเป้าหมาย...";
+            
+            // RESET PROGRESS BAR & COLORS
+            document.getElementById('calorieGlowBar').className = "progress-bar-elegant h-full rounded-full w-[0%] bg-slate-300 dark:bg-slate-600";
+            document.getElementById('barBudgetLabel').className = "text-slate-400 font-bold transition-colors";
+            
+            document.getElementById('workoutTriggerBlock').classList.add('hidden');
+            
+            const workoutBlock = document.getElementById('workoutSystemBlock');
+            // Safe Reset
+            workoutBlock.classList.add('overflow-hidden');
+            workoutBlock.classList.add('opacity-0');
+            workoutBlock.style.maxHeight = '0px';
+            
+            activeGoalSelection = "";
+            dailyCart = [];
+            renderCart();
+            resetScenarioCards();
+        }
+
+        function resetScenarioCards() {
+            const cards = ['btnLose', 'btnMaintain', 'btnGain'];
+            cards.forEach(id => {
+                const el = document.getElementById(id);
+                el.classList.remove('active');
+                el.classList.add('inactive');
+            });
+        }
+
+        function switchActiveGoal(selectedGoal) {
+            resetScenarioCards();
+            
+            const workoutSystemBlock = document.getElementById('workoutSystemBlock');
+            workoutSystemBlock.classList.add('opacity-0');
+            workoutSystemBlock.style.maxHeight = '0px';
+            setTimeout(() => { workoutSystemBlock.classList.add('overflow-hidden'); }, 800);
+            
+            document.getElementById('workoutTriggerBlock').classList.add('hidden');
+            
+            const btnLose = document.getElementById('btnLose');
+            const btnMaintain = document.getElementById('btnMaintain');
+            const btnGain = document.getElementById('btnGain');
+            const glowBar = document.getElementById('calorieGlowBar');
+            const barBudgetLabel = document.getElementById('barBudgetLabel');
+
+            activeGoalSelection = selectedGoal;
+            let targetedCalories = caloriesMaintainBudget;
+            let proteinRatio = 1.4;
+            let valTarget;
+
+            if (selectedGoal === 'lose') {
+                btnLose.classList.remove('inactive');
+                btnLose.classList.add('active');
+                targetedCalories = caloriesLoseBudget;
+                proteinRatio = 2.0; 
+                glowBar.className = "progress-bar-elegant h-full rounded-full w-[30%] bg-rose-500 shadow-[0_0_10px_rgba(244,63,94,0.5)]";
+                barBudgetLabel.innerText = `${targetedCalories.toLocaleString()} KCAL`;
+                barBudgetLabel.className = "text-rose-500 font-black transition-colors transform scale-110";
+                valTarget = document.getElementById('valLose').querySelector('.num-counter');
+            } else if (selectedGoal === 'maintain') {
+                btnMaintain.classList.remove('inactive');
+                btnMaintain.classList.add('active');
+                targetedCalories = caloriesMaintainBudget;
+                proteinRatio = 1.6;
+                glowBar.className = "progress-bar-elegant h-full rounded-full w-[55%] bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.5)]";
+                barBudgetLabel.innerText = `${targetedCalories.toLocaleString()} KCAL`;
+                barBudgetLabel.className = "text-emerald-500 font-black transition-colors transform scale-110";
+                valTarget = document.getElementById('valMaintain').querySelector('.num-counter');
+            } else if (selectedGoal === 'gain') {
+                btnGain.classList.remove('inactive');
+                btnGain.classList.add('active');
+                targetedCalories = caloriesGainBudget;
+                proteinRatio = 2.0; 
+                glowBar.className = "progress-bar-elegant h-full rounded-full w-[90%] bg-blue-500 shadow-[0_0_10px_rgba(59,130,246,0.5)]";
+                barBudgetLabel.innerText = `${targetedCalories.toLocaleString()} KCAL`;
+                barBudgetLabel.className = "text-blue-500 font-black transition-colors transform scale-110";
+                valTarget = document.getElementById('valGain').querySelector('.num-counter');
+            }
+            
+            animateValue(valTarget, 0, targetedCalories, 500);
+
+            let proteinGrams = Math.round(globalWeight * proteinRatio);
+            let fatGrams = Math.round((targetedCalories * 0.25) / 9);
+            let carbGrams = Math.round((targetedCalories - (proteinGrams * 4) - (fatGrams * 9)) / 4);
+            
+            animateValue(document.getElementById('macroProtein'), 0, proteinGrams, 700);
+            animateValue(document.getElementById('macroCarb'), 0, carbGrams, 700);
+            animateValue(document.getElementById('macroFat'), 0, fatGrams, 700);
+
+            let rules = "";
+            let breakfastMenuText = "";
+            let lunchMenuText = "";
+            let dinnerMenuText = "";
+
+            if(selectedGoal === 'lose') {
+                rules = "ควบคุมแคลอรี่ให้ติดลบ (Deficit) เลี่ยงของทอด ทานโปรตีนให้ถึงเพื่อป้องกันกล้ามเนื้อหาย";
+                breakfastMenuText = "ไข่ต้ม 2 ฟอง + ขนมปังโฮลวีต 1 แผ่น + กาแฟดำ";
+                lunchMenuText = "เนื้อสัตว์ลีน (150g) + ข้าวไม่ขัดสี 1 ทัพพี + ผักใบเขียว";
+                dinnerMenuText = "ยำเนื้อย่างลีน หรือ ปลากะพงนึ่ง + สลัดผัก";
+            } else if(selectedGoal === 'gain') {
+                rules = "ทานให้ได้พลังงานส่วนเกิน (Surplus) เน้นคาร์บคุณภาพก่อนและหลังออกกำลังกาย";
+                breakfastMenuText = "ไข่คน 3 ฟอง + ขนมปังทาเนยถั่ว + นม 1 แก้ว";
+                lunchMenuText = "เนื้อสัตว์ (200g) + ข้าวกล้อง 2 ทัพพี + ถั่วแระ";
+                dinnerMenuText = "พาสต้าไก่ซอสมะเขือเทศ + เวย์โปรตีน";
+            } else {
+                rules = "รักษาสมดุลสารอาหาร เน้นอาหารธรรมชาติ (Whole foods) หลีกเลี่ยงอาหารแปรรูป";
+                breakfastMenuText = "ข้าวโอ๊ตใส่นมและผลไม้สด + ไข่ต้ม 2 ฟอง";
+                lunchMenuText = "ข้าวคลุกกะปิไก่สับ (น้ำมันน้อย) + ต้มจืดเต้าหู้";
+                dinnerMenuText = "แซลมอนย่าง (150g) + มันหวานอบ + สลัดผัก";
+            }
+            
+            document.getElementById('foodContent').innerText = rules;
+            document.getElementById('menuBreakfast').innerText = breakfastMenuText;
+            document.getElementById('menuLunch').innerText = lunchMenuText;
+            document.getElementById('menuDinner').innerText = dinnerMenuText;
+
+            let exText = "";
+            let actVal = parseFloat(document.getElementById('activityValue').value);
+            if (actVal <= 1.2) exText = "เพิ่มการเคลื่อนไหวระหว่างวัน เดินให้ครบเป้าหมาย 8,000 ก้าวต่อวัน เพื่อกระตุ้นระบบเผาผลาญพื้นฐาน";
+            else if (actVal <= 1.55) exText = "ร่างกายมีความแอคทีฟที่ดี จัดตารางฝึกซ้อม 3-4 วัน/สัปดาห์ ผสมผสานการฝึกกล้ามเนื้อและคาร์ดิโอ";
+            else exText = "ร่างกายใช้งานหนัก ระวังภาวะ Overtraining ให้ความสำคัญกับการยืดเหยียด (Mobility) และการนอนหลับ 7-8 ชั่วโมง";
+            document.getElementById('exerciseContent').innerText = exText;
+
+            document.getElementById('gaugeContainer').classList.remove('opacity-30');
+            
+            const hiddenBlock = document.getElementById('hiddenBlueprintBlock');
+            hiddenBlock.classList.remove('opacity-0');
+            hiddenBlock.style.maxHeight = '10000px';
+            setTimeout(() => { hiddenBlock.classList.remove('overflow-hidden'); }, 800);
+            
+            document.getElementById('workoutTriggerBlock').classList.remove('hidden');
+        }
+
+        // ================= WORKOUT DATABASE =================
+        const splitDatabase = {
+            'ppl': {
+                pros: 'เล่นแต่ละส่วน 2 ครั้ง/สัปดาห์ โตไวสุด',
+                cons: 'ต้องเล่น 6 วัน พัก 1 วัน (อาจล้าถ้าพักไม่พอ)',
+                days: {
+                    'วันผลัก (Push)': ['Barbell Bench Press - 4 เซ็ต x 8-10', 'Overhead Shoulder Press - 3 เซ็ต x 10', 'Incline Dumbbell Press - 3 เซ็ต x 10', 'Tricep Pushdowns - 3 เซ็ต x 15', 'Lateral Raises - 3 เซ็ต x 15'],
+                    'วันดึง (Pull)': ['Barbell Rows หรือ T-Bar - 4 เซ็ต x 8-10', 'Lat Pulldowns หรือ Pull-ups - 3 เซ็ต x 10', 'Face Pulls (หลังไหล่) - 3 เซ็ต x 15', 'Barbell Bicep Curls - 3 เซ็ต x 12', 'Hammer Curls - 3 เซ็ต x 12'],
+                    'วันขา (Legs)': ['Barbell Squats - 4 เซ็ต x 8', 'Romanian Deadlifts - 3 เซ็ต x 10', 'Leg Press - 3 เซ็ต x 12', 'Leg Extensions - 3 เซ็ต x 15', 'Standing Calf Raises - 4 เซ็ต x 15']
+                }
+            },
+            'upper_lower': {
+                pros: 'เล่น 4 วัน/สัปดาห์ มีเวลาพักฟื้น',
+                cons: 'วันเล่น Upper จะเหนื่อย เพราะมัดใหญ่เยอะ',
+                days: {
+                    'ท่อนบน (Upper)': ['Bench Press - 3 เซ็ต x 8-10', 'Barbell Row - 3 เซ็ต x 8-10', 'Overhead Press - 3 เซ็ต x 10', 'Lat Pulldown - 3 เซ็ต x 10', 'Bicep & Tricep Superset - 3 เซ็ต x 12'],
+                    'ท่อนล่าง (Lower)': ['Squats - 4 เซ็ต x 8', 'Deadlifts - 3 เซ็ต x 8', 'Leg Extension - 3 เซ็ต x 15', 'Lying Leg Curl - 3 เซ็ต x 15', 'Calf Raises - 4 เซ็ต x 15']
+                }
+            },
+            'bro_split': {
+                pros: 'โฟกัสลึกสุด (Pump ชัดเจน) ใช้เวลาน้อย',
+                cons: 'กล้ามเนื้อถูกเล่นแค่ 1 ครั้ง/สัปดาห์',
+                days: {
+                    'หน้าอก (Chest)': ['Flat Bench Press - 4 เซ็ต x 8-10', 'Incline Dumbbell Press - 3 เซ็ต x 10-12', 'Machine Chest Flyes - 3 เซ็ต x 15', 'Push-ups - 3 เซ็ต x จนหมดแรง'],
+                    'แผ่นหลัง (Back)': ['Deadlifts - 4 เซ็ต x 6-8', 'Barbell Rows - 3 เซ็ต x 8-10', 'Lat Pulldowns - 3 เซ็ต x 12', 'Straight Arm Pulldowns - 3 เซ็ต x 15'],
+                    'ช่วงขา (Legs)': ['Squats - 4 เซ็ต x 8-10', 'Leg Press - 3 เซ็ต x 10-12', 'Leg Extensions - 3 เซ็ต x 15', 'Lying Leg Curls - 3 เซ็ต x 15'],
+                    'หัวไหล่ (Shoulders)': ['Overhead Press - 4 เซ็ต x 8-10', 'Lateral Raises - 4 เซ็ต x 15-20', 'Front Dumbbell Raises - 3 เซ็ต x 12', 'Cable Face Pulls - 3 เซ็ต x 15'],
+                    'แขน (Arms)': ['Barbell Bicep Curls - 3 เซ็ต x 10-12', 'EZ-Bar Skull Crushers - 3 เซ็ต x 10-12', 'Hammer Curls - 3 เซ็ต x 12-15', 'Tricep Rope Pushdown - 3 เซ็ต x 15']
+                }
+            }
+        };
+
+        const cardioDatabase = {
+            'zone2': {
+                desc: 'โซน 2 (60-70% Max HR) ร่างกายใช้ "ไขมัน" เป็นพลังงานหลัก เหมาะสำหรับสร้างพื้นฐาน',
+                workouts: ['เดินชันบนลู่วิ่ง (Incline Treadmill) - 45 นาที', 'ปั่นจักรยานเบาๆ (Light Cycling) - 45 นาที', 'เครื่องเดินวงรี (Elliptical) - 40 นาที']
+            },
+            'zone3': {
+                desc: 'โซน 3 (70-80% Max HR) พัฒนาความทนทาน (Stamina) และเผาผลาญพลังงานได้สูง',
+                workouts: ['วิ่งจ๊อกกิ้ง (Jogging) - 30 นาที', 'เครื่องกรรเชียงบก (Rowing) - 20 นาที', 'ว่ายน้ำต่อเนื่อง (Steady Swim) - 30 นาที']
+            },
+            'zone45': {
+                desc: 'โซน 4-5 (80-100% Max HR) ใช้เวลาสั้นแต่เผาผลาญสูง เกิด Afterburn',
+                workouts: ['วิ่งสปรินท์ (Sprint 30 วิ / เดิน 60 วิ) ทำซ้ำ 15 นาที', 'Tabata (ทำเต็มที่ 20 วิ / พัก 10 วิ) - 10 นาที', 'HIIT Circuit (สลับท่าต่างๆ) - 15 นาที']
+            }
+        };
+
+        let activeQuestTab = 'weight'; 
+        let activeSplit = 'ppl';
+        let activeWeightDay = 'วันผลัก (Push)';
+        let activeZone = 'zone2';
+        
+        let dailyCart = [];
+
+        function openWorkoutSystem() {
+            document.getElementById('workoutTriggerBlock').classList.add('hidden'); 
+            const block = document.getElementById('workoutSystemBlock');
+            block.classList.remove('hidden');
+            
+            activeQuestTab = 'weight';
+            activeSplit = 'ppl';
+            activeWeightDay = 'วันผลัก (Push)';
+            activeZone = (activeGoalSelection === 'lose') ? 'zone2' : 'zone3';
+            
+            switchQuestType('weight');
+
+            setTimeout(() => {
+                block.style.maxHeight = '10000px'; 
+                block.classList.remove('opacity-0');
+                
+                // Allow parent to stretch
+                document.getElementById('hiddenBlueprintBlock').style.maxHeight = '20000px';
+                
+                setTimeout(() => { block.classList.remove('overflow-hidden'); }, 800);
+                
+                block.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 50);
+        }
+
+        function switchQuestType(type) {
+            activeQuestTab = type;
+            const tabW = document.getElementById('tabQuestWeight');
+            const tabC = document.getElementById('tabQuestCardio');
+            const wConfig = document.getElementById('weightConfig');
+            const cConfig = document.getElementById('cardioConfig');
+
+            if (type === 'weight') {
+                tabW.className = "flex-1 py-2.5 text-sm font-semibold rounded-md transition-all bg-white text-primary shadow-sm border border-slate-200 dark:bg-slate-700 dark:border-slate-600 dark:text-white btn-modern active";
+                tabC.className = "flex-1 py-2.5 text-sm font-semibold rounded-md transition-all text-slate-500 hover:text-primary dark:text-slate-400 dark:hover:text-white border border-transparent btn-modern cursor-pointer";
+                wConfig.classList.remove('hidden');
+                cConfig.classList.add('hidden');
+                selectWeightSplit(activeSplit); 
+            } else {
+                tabC.className = "flex-1 py-2.5 text-sm font-semibold rounded-md transition-all bg-white text-primary shadow-sm border border-slate-200 dark:bg-slate-700 dark:border-slate-600 dark:text-white btn-modern active";
+                tabW.className = "flex-1 py-2.5 text-sm font-semibold rounded-md transition-all text-slate-500 hover:text-primary dark:text-slate-400 dark:hover:text-white border border-transparent btn-modern cursor-pointer";
+                cConfig.classList.remove('hidden');
+                wConfig.classList.add('hidden');
+                selectCardioZone(activeZone); 
+            }
+        }
+
+        function selectWeightSplit(splitKey) {
+            activeSplit = splitKey;
+            
+            document.querySelectorAll('.split-btn').forEach(btn => {
+                btn.className = "split-btn btn-elegant px-4 py-2 rounded-full border border-slate-300 dark:border-slate-600 text-[13px] font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors";
+            });
+            let activeBtnId = splitKey === 'ppl' ? 'btnSplitPPL' : (splitKey === 'upper_lower' ? 'btnSplitUL' : 'btnSplitBro');
+            document.getElementById(activeBtnId).className = "split-btn btn-elegant px-4 py-2 rounded-full border border-blue-500 bg-blue-50 text-[13px] font-bold text-blue-600 transition-colors dark:bg-blue-900/30 dark:border-blue-500 dark:text-blue-400 cursor-default";
+
+            document.getElementById('splitPros').innerText = splitDatabase[splitKey].pros;
+            document.getElementById('splitCons').innerText = splitDatabase[splitKey].cons;
+
+            const dayContainer = document.getElementById('daySelectorContainer');
+            dayContainer.innerHTML = '';
+            
+            const days = Object.keys(splitDatabase[splitKey].days);
+            if (!days.includes(activeWeightDay)) {
+                activeWeightDay = days[0];
+            }
+
+            days.forEach(day => {
+                const btn = document.createElement('button');
+                btn.innerText = day;
+                btn.onclick = () => selectWeightDay(day);
+                btn.className = `px-3.5 py-1.5 rounded-md text-xs font-medium transition-colors border ${day === activeWeightDay ? 'bg-slate-800 text-white border-slate-800 dark:bg-slate-200 dark:text-slate-900 dark:border-slate-200 shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700'}`;
+                dayContainer.appendChild(btn);
+            });
+
+            renderAvailableQuests();
+        }
+
+        function selectWeightDay(dayKey) {
+            activeWeightDay = dayKey;
+            selectWeightSplit(activeSplit); 
+        }
+
+        function selectCardioZone(zoneKey) {
+            activeZone = zoneKey;
+
+            document.querySelectorAll('.zone-btn').forEach(btn => {
+                btn.className = "zone-btn btn-elegant px-4 py-2 rounded-full border border-slate-300 dark:border-slate-600 text-[13px] font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors";
+            });
+            document.getElementById('btn' + (zoneKey === 'zone45' ? 'Zone45' : zoneKey.charAt(0).toUpperCase() + zoneKey.slice(1))).className = "zone-btn btn-elegant px-4 py-2 rounded-full border border-blue-500 bg-blue-50 text-[13px] font-bold text-blue-600 transition-colors dark:bg-blue-900/30 dark:border-blue-500 dark:text-blue-400 cursor-default";
+
+            document.getElementById('zoneDesc').innerText = cardioDatabase[zoneKey].desc;
+            renderAvailableQuests();
+        }
+
+        function renderAvailableQuests() {
+            const list = document.getElementById('availableQuestList');
+            list.innerHTML = "";
+            let sourceArray = [];
+
+            if (activeQuestTab === 'weight') {
+                sourceArray = splitDatabase[activeSplit].days[activeWeightDay];
+            } else {
+                sourceArray = cardioDatabase[activeZone].workouts;
+            }
+
+            sourceArray.forEach((text, i) => {
+                const li = document.createElement('li');
+                li.className = "group flex items-center justify-between p-3.5 sm:p-4 rounded-xl border border-slate-200 bg-white hover:border-blue-500 hover:bg-blue-50/30 dark:bg-slate-800 dark:border-slate-700 dark:hover:border-blue-500 dark:hover:bg-slate-800/80 transition-all cursor-pointer active:scale-[0.98] shadow-sm";
+                
+                // Add the Flying Animation
+                li.onclick = (e) => addToCartAnim(e, text, activeQuestTab);
+                
+                li.innerHTML = `
+                    <span class="text-[13px] sm:text-sm font-semibold text-primary flex-1 pr-4">
+                        ${text}
+                    </span>
+                    <span class="text-blue-500 opacity-0 group-hover:opacity-100 transition-opacity flex items-center shrink-0 bg-white dark:bg-slate-800 rounded-full p-1.5 border border-blue-200 dark:border-blue-800 shadow-sm">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
+                    </span>
+                `;
+                list.appendChild(li);
+            });
+        }
+
+        // ====== FLYING ANIMATION LOGIC (GLOWING BLUE DOT) ======
+        function addToCartAnim(e, text, type) {
+            const rect = e.currentTarget.getBoundingClientRect();
+            const startX = rect.left + rect.width / 2;
+            const startY = rect.top + rect.height / 2;
+
+            const cart = document.getElementById('cartList');
+            const cartRect = cart.getBoundingClientRect();
+            const endX = cartRect.left + (cartRect.width / 2);
+            const endY = cartRect.top + 30;
+
+            const flyingDot = document.createElement('div');
+            flyingDot.className = 'flying-sparkle';
+            flyingDot.innerHTML = '<div class="flying-dot"></div>'; // Pure glowing dot
+            flyingDot.style.left = startX + 'px';
+            flyingDot.style.top = startY + 'px';
+
+            document.body.appendChild(flyingDot);
+
+            setTimeout(() => {
+                flyingDot.style.left = endX + 'px';
+                flyingDot.style.top = endY + 'px';
+            }, 10);
+
+            setTimeout(() => {
+                flyingDot.remove();
+                addToCart(text, type);
+                
+                const calDisplay = document.querySelector('.cart-cal-display');
+                if(calDisplay) {
+                    calDisplay.classList.remove('cart-bounce');
+                    void calDisplay.offsetWidth; // reset anim
+                    calDisplay.classList.add('cart-bounce');
+                }
+            }, 600);
+        }
+
+        function addToCart(text, type) {
+            dailyCart.push({ id: Date.now() + Math.random(), text, type });
+            renderCart();
+        }
+
+        function removeFromCart(id) {
+            dailyCart = dailyCart.filter(item => item.id !== id);
+            renderCart();
+        }
+
+        function addCustomQuest() {
+            const input = document.getElementById('customQuestInput');
+            const val = input.value.trim();
+            if (val) {
+                dailyCart.push({ id: Date.now(), text: val, type: activeQuestTab });
+                input.value = "";
+                renderCart();
+            }
+        }
+
+        function handleCustomQuestEnter(e) {
+            if(e.key === 'Enter') {
+                e.preventDefault();
+                addCustomQuest();
+            }
+        }
+
+        function renderCart() {
+            const list = document.getElementById('cartList');
+            const emptyState = document.getElementById('cartEmptyState');
+            const calDisplay = document.getElementById('cartCalories');
+            const saveBtn = document.getElementById('saveCartBtn');
+            
+            list.innerHTML = "";
+            let totalCal = 0;
+            
+            const weightFactor = (globalWeight > 0 ? globalWeight : 60) / 60; 
+
+            if(dailyCart.length === 0) {
+                emptyState.style.display = 'flex';
+                list.style.display = 'none';
+                saveBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                saveBtn.classList.remove('hover:-translate-y-1', 'shadow-lg');
+            } else {
+                emptyState.style.display = 'none';
+                list.style.display = 'block';
+                saveBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                saveBtn.classList.add('hover:-translate-y-1', 'shadow-lg');
+
+                dailyCart.forEach((item) => {
+                    let itemCal = 0;
+                    if(item.type === 'weight') itemCal = 40 * weightFactor;
+                    else if (item.type === 'cardio') itemCal = 150 * weightFactor;
+                    else itemCal = 50 * weightFactor;
+                    
+                    totalCal += itemCal;
+
+                    const li = document.createElement('li');
+                    li.className = "flex items-start justify-between gap-2 p-3.5 rounded-xl border border-slate-200 bg-white dark:bg-slate-800 dark:border-slate-700 shadow-sm added-anim";
+                    
+                    li.innerHTML = `
+                        <div class="flex items-start gap-3 overflow-hidden">
+                            <span class="text-[13px] font-semibold text-primary break-words leading-tight mt-0.5">${item.text}</span>
+                        </div>
+                        <button onclick="removeFromCart(${item.id})" class="shrink-0 text-slate-400 hover:text-red-500 font-black px-2 py-0.5 rounded-md hover:bg-red-50 dark:hover:bg-red-900/30 transition-colors text-[10px]">✕</button>
+                    `;
+                    list.appendChild(li);
+                });
+            }
+
+            animateValue(calDisplay, parseInt(calDisplay.innerText.replace(/,/g, '')) || 0, Math.round(totalCal), 500);
+            
+            const container = document.getElementById('cartContainer');
+            container.scrollTop = container.scrollHeight;
+        }
+
+        // Save Workout to History
+        function saveWorkoutHistory() {
+            if(dailyCart.length === 0) {
+                alert("ยังไม่ได้เลือกท่าออกกำลังกายเลยครับ! คลิกการ์ดด้านซ้ายเพื่อเพิ่มลงตะกร้าก่อนนะ 💪");
+                return;
+            }
+            
+            let totalCal = 0;
+            const weightFactor = (globalWeight > 0 ? globalWeight : 60) / 60;
+            dailyCart.forEach((item) => {
+                if(item.type === 'weight') totalCal += 40 * weightFactor;
+                else if (item.type === 'cardio') totalCal += 150 * weightFactor;
+                else totalCal += 50 * weightFactor; 
+            });
+            totalCal = Math.round(totalCal);
+
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('th-TH', { year: 'numeric', month: 'short', day: 'numeric' });
+            const timeStr = now.toLocaleTimeString('th-TH', { hour: '2-digit', minute:'2-digit' });
+            
+            const historyItem = {
+                date: dateStr,
+                time: timeStr,
+                calories: totalCal,
+                workouts: dailyCart.map(q => q.text)
+            };
+
+            let history = JSON.parse(localStorage.getItem('fit_modern_history') || '[]');
+            history.unshift(historyItem); 
+            localStorage.setItem('fit_modern_history', JSON.stringify(history));
+
+            fireConfetti();
+            
+            dailyCart = [];
+            renderCart();
+            
+            setTimeout(() => {
+                openHistoryModal();
+            }, 800);
+        }
+
+    </script>
+</body>
+</html>
